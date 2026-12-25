@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Para mi niña</title>
+<meta name="claude:search" content="Una tarjeta de Navidad interactiva en español: un sobre con cuenta regresiva que se abre a medianoche, con nieve, fuegos artificiales y una carta.">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;color-scheme:dark;--noche:#0f1c3f;--alba:#2a2f6b;--rojo:#c8324a;--rojo2:#a3233b;--oro:#f4c56a;--papel:#fff8ee;--tinta:#3a1f2b;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+*{box-sizing:inherit}
+body{margin:0;min-height:100vh;background:linear-gradient(var(--noche),var(--alba)) fixed;color:var(--papel);font-family:Nunito,sans-serif;text-align:center;overflow-x:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+main{padding:40px 20px 60px;max-width:520px;margin:auto}
+h1{font:700 3.2rem/1 Caveat,cursive;color:var(--oro);margin:0 0 12px}
+#reloj{font:700 2.6rem Nunito,sans-serif;font-variant-numeric:tabular-nums;margin:8px 0;user-select:none}
+#sobre{position:relative;display:block;width:min(100%,320px);aspect-ratio:3/2;margin:36px auto 16px;border:0;border-radius:10px;background:var(--rojo);cursor:pointer;overflow:hidden;box-shadow:0 18px 40px #0007}
+#sobre:before,#sobre:after{content:"";position:absolute;inset:0;background:var(--rojo2);clip-path:polygon(0 0,100% 0,50% 58%)}
+#sobre:before{background:#b52b42;clip-path:polygon(0 100%,50% 45%,100% 100%)}
+#sello{position:absolute;left:50%;top:56%;translate:-50% -50%;z-index:1;width:64px;height:64px;border-radius:50%;background:var(--oro);font-size:30px;line-height:64px}
+#sobre:focus-visible,.btn:focus-visible{outline:3px solid var(--oro);outline-offset:4px}
+.listo{animation:latido 1.4s infinite}
+.no{animation:no .4s}
+@keyframes latido{50%{scale:1.05}}
+@keyframes no{25%{rotate:-4deg}75%{rotate:4deg}}
+#carta{display:none;background:var(--papel);color:var(--tinta);border-radius:8px;padding:28px 22px;text-align:left;font:500 1.55rem/1.35 Caveat,cursive;box-shadow:0 18px 40px #0007}
+#carta p{opacity:0;transition:opacity 1.2s;margin:0 0 16px}
+#carta p.ver{opacity:1}
+.btn{font:700 1rem Nunito,sans-serif;background:var(--oro);color:var(--tinta);border:0;border-radius:99px;padding:14px 24px;margin-top:22px;cursor:pointer}
+#mas{display:none}
+</style></head><body>
+<canvas id="c"></canvas>
+<main>
+<section id="espera">
+<h1>Para mi niña</h1>
+<p id="aviso">Este sobre se abre a las 12 en punto 🎄</p>
+<div id="reloj">00:00:00</div>
+<button id="sobre" aria-label="Abrir el sobre"><span id="sello">🔒</span></button>
+<p id="pista" aria-live="polite">Falta poquito…</p>
+</section>
+<article id="carta">
+<p><b>Feliz Navidad, mi niña.</b></p>
+<p>Doy gracias a Dios por tenerte nuevamente en mi vida. Has sido de bendición para mi vida.</p>
+<p>Me has enseñado lo que es una verdadera mujer: fuerte, valiente, inteligente, amorosa, llena de mucho amor. Una mujer que me sabe valorar, que me encanta y me gusta demasiado; me pone loquito cuando escucho sus audios, jajaja.</p>
+<p>Una mujer que siempre me anima a seguir y me acompaña a entrenar, una mujer que me enseña cuando no sé algo y una mujer que, sobre todo, siempre piensa en mí.</p>
+<p>En esta Navidad, niña, quiero que la pases bien con tus seres queridos y la manada, jajajaja. Toby te manda una feliz Navidad también y dice que ya te quiere ver en persona. 🐾</p>
+<p>Quiero que sepas que eres muy importante para mí, y en esta Navidad, sobre todo, anhelo que veas a Jesús en tu familia y en todas las pequeñas cosas.</p>
+<p>Feliz Navidad, niña. <b>Te amo ❤️</b> Un te amo no se lo digo a cualquiera, y quizás no te lo había dicho porque no sé cómo reaccionarías, pero siempre un te amo mío será con actos y no palabras.</p>
+<p>Feliz Navidad, niña.<br>Att: tu amigo y buen vecino, el hombre araña<br>(tu niño Emanuel)</p>
+</article>
+<button class="btn" id="mas">Más fuegos artificiales 🎆</button>
+</main>
+<script>
+const $=id=>document.getElementById(id),c=$('c'),x=c.getContext('2d');
+const meta=new Date('2026-12-25T00:00:00-05:00');
+let listo=false,toques=0,chispas=[],W,H;
+const calma=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function tam(){W=c.width=innerWidth;H=c.height=innerHeight}tam();onresize=tam;
+const nieve=Array.from({length:calma?0:70},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2+1}));
+function liberar(){if(listo)return;listo=true;$('sello').textContent='❤️';$('reloj').textContent='¡Ya es Navidad!';$('aviso').textContent='Tienes una carta';$('pista').textContent='Toca el sobre para abrirlo';$('sobre').className='listo'}
+function reloj(){if(listo)return;let s=Math.ceil((meta-Date.now())/1000);if(s<=0)return liberar();$('reloj').textContent=[s/3600,s/60%60,s%60].map(n=>String(Math.floor(n)).padStart(2,'0')).join(':')}
+reloj();setInterval(reloj,500);
+$('reloj').onclick=()=>{if(++toques>=5)liberar()};
+function fuego(){if(calma)return;const px=W*(.15+Math.random()*.7),py=H*(.1+Math.random()*.4),col=['#f4c56a','#ff6b81','#7fe0c3','#fff'][Math.random()*4|0];for(let i=0;i<50;i++){const a=i/50*6.283,v=1+Math.random()*3;chispas.push({x:px,y:py,dx:Math.cos(a)*v,dy:Math.sin(a)*v,v:1,col})}}
+function show(){for(let i=0;i<6;i++)setTimeout(fuego,i*350)}
+$('sobre').onclick=()=>{const s=$('sobre');if(!listo){s.className='';void s.offsetWidth;s.className='no';$('pista').textContent='Todavía no, niña… espera a las 12 😄';return}
+$('espera').style.display='none';$('carta').style.display='block';$('mas').style.display='inline-block';scrollTo(0,0);show();
+document.querySelectorAll('#carta p').forEach((p,i)=>setTimeout(()=>p.classList.add('ver'),300+i*1600))};
+$('mas').onclick=show;
+(function pintar(){x.clearRect(0,0,W,H);x.globalAlpha=.8;x.fillStyle='#fff';nieve.forEach(f=>{f.y+=f.r*.4;f.x+=Math.sin(f.y/40)*.3;if(f.y>H)f.y=0;x.beginPath();x.arc(f.x,f.y,f.r,0,7);x.fill()});
+chispas=chispas.filter(p=>p.v>0);chispas.forEach(p=>{p.x+=p.dx;p.y+=p.dy;p.dy+=.04;p.v-=.014;x.globalAlpha=Math.max(p.v,0);x.fillStyle=p.col;x.fillRect(p.x,p.y,3,3)});requestAnimationFrame(pintar)})();
+</script></body></html>
